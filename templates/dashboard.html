@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard Sensor</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #121212;
+            color: #eee;
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .card-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            background: #1e1e1e;
+            padding: 20px;
+            width: 260px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px #000;
+        }
+
+        .title {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: #4fc3f7;
+        }
+
+        .value {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .small {
+            font-size: 14px;
+            color: #aaa;
+        }
+
+        .update {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Dashboard Sensor IoT</h1>
+
+<div class="card-container">
+    <div class="card">
+        <div class="title">Suhu</div>
+        <div class="value" id="suhu-max">...</div>
+        <div class="small">Min: <span id="suhu-min"></span></div>
+        <div class="small">Rata-rata: <span id="suhu-rata"></span></div>
+    </div>
+
+    <div class="card">
+        <div class="title">Humidity</div>
+        <div class="value" id="hum-max">...</div>
+        <div class="small">Min: <span id="hum-min"></span></div>
+        <div class="small">Rata-rata: <span id="hum-rata"></span></div>
+    </div>
+
+    <div class="card">
+        <div class="title">Lux</div>
+        <div class="value" id="lux-max">...</div>
+        <div class="small">Min: <span id="lux-min"></span></div>
+        <div class="small">Rata-rata: <span id="lux-rata"></span></div>
+    </div>
+</div>
+
+<div class="update">
+    Update terakhir: <span id="timestamp">---</span>
+</div>
+
+<script>
+function loadData() {
+    fetch("/data")
+        .then(res => res.json())
+        .then(json => {
+            const d = json.data;
+
+            document.getElementById("suhu-max").textContent = d.suhu.max;
+            document.getElementById("suhu-min").textContent = d.suhu.min;
+            document.getElementById("suhu-rata").textContent = d.suhu.rata_rata;
+
+            document.getElementById("hum-max").textContent = d.humidity.max;
+            document.getElementById("hum-min").textContent = d.humidity.min;
+            document.getElementById("hum-rata").textContent = d.humidity.rata_rata;
+
+            document.getElementById("lux-max").textContent = d.lux.max;
+            document.getElementById("lux-min").textContent = d.lux.min;
+            document.getElementById("lux-rata").textContent = d.lux.rata_rata;
+
+            document.getElementById("timestamp").textContent =
+                new Date().toLocaleTimeString();
+        })
+        .catch(err => console.error("Error:", err));
+}
+
+// load awal
+loadData();
+
+// auto refresh tiap 3 detik
+setInterval(loadData, 3000);
+</script>
+
+</body>
+</html>
